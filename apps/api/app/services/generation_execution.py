@@ -16,6 +16,7 @@ from app.engine.character_runtime import (
 from app.engine import free_body_protocol as free_body
 from app.engine import command_overlay
 from app.engine import prompts
+from app.engine import speaker_selection
 from app.engine.llm_client import LLMClient
 from app.engine.prompt_harness import PromptHarness, approx_tokens
 from app.services.hardening_core_transactions import isolated_mock_execution
@@ -35,6 +36,7 @@ from app.services.context_management_service import (
     AutomaticContextPlan,
     ContextCapacity,
     ContextMaintenanceRequired,
+    enforce_compression_stage_capacity,
     sync_turn_group_id,
 )
 from app.engine.harness_comparison import HistoryAccounting, ComparisonOptions, source_role_overhead
@@ -208,46 +210,6 @@ def build_battle_control_runtime_context(
     return context
 
 
-def select_runtime_room_characters(
-    *,
-    room_characters,
-    recent_messages: list[Message],
-    payload: MessageCreate,
-    battle_control_context: dict[str, object] | None = None,
-):
-    """Choose the active speakers for generation in oversized league rooms.
-
-    League conversations may keep every roster member as a participant while the
-    visible chat beat only involves a smaller active cast.  Passing the full roster
-    into the one-call multi-character prompt lets early participants consume the
-    character-card budget and makes later active characters lose their identity.
-    """
-    if len(room_characters) <= 4:
-        return room_characters
-
-    participant_ids = {character.id for character in room_characters}
-    active_ids: set[str] = set()
-
-    active_pair = (battle_control_context or {}).get("active_pair") if battle_control_context else None
-    if isinstance(active_pair, dict):
-        for key in ("participant_a_id", "participant_b_id"):
-            value = str(active_pair.get(key) or "").strip()
-            if value in participant_ids:
-                active_ids.add(value)
-
-    if payload.speaker_type == "character" and payload.speaker_id in participant_ids:
-        active_ids.add(payload.speaker_id)
-
-    for message in recent_messages[-24:]:
-        if message.speaker_type == "character" and message.speaker_id in participant_ids:
-            active_ids.add(message.speaker_id)
-
-    if len(active_ids) >= 2:
-        selected = [character for character in room_characters if character.id in active_ids]
-        return selected[:6]
-    return room_characters
-
-
 async def persist_generated_reply_messages(
     *,
     session: Session,
@@ -384,12 +346,10 @@ async def generate_replies_from_message(
         command_overlay_plan=panel_plan,
         prompt_settings=prompt_settings,
     )
-    active_character_ids = {character.id for character in room_characters}
-    silent_character_ids = {
-        participant.participant_id
-        for participant in character_participants
-        if (participant.role or "").strip().lower().replace("-", "_").replace(" ", "_") == "silent"
-    }
+    roster = {character.id: character for character in room_characters}
+    roster_names = {cid: character.name for cid, character in roster.items()}
+    silent_character_ids = {cid for cid in roster if prompts.is_silent_cast_role(room_cast_roles.get(cid))}
+    eligible_ids = roster.keys() - silent_character_ids
     genre_mode = conversation_service.normalize_conversation_genre(getattr(conversation, "genre_mode", None))
     official_domain_context = genre_domain_service.get_official_context(session, conversation)
     battle_control_context = build_battle_control_runtime_context(
@@ -407,18 +367,55 @@ async def generate_replies_from_message(
 
     if full_history:
         recent_for_prompt = through_source(conversation_service.list_messages(session, conversation_id))
-    room_characters = select_runtime_room_characters(
-        room_characters=room_characters,
-        recent_messages=recent_for_prompt,
-        payload=payload,
-        battle_control_context=battle_control_context,
-    )
-    if not room_characters:
-        return replies
-    active_character_ids = {character.id for character in room_characters}
-    character_names = {character.id: character.name for character in room_characters}
-    payload_speaker_name = next((character.name for character in room_characters if character.id == payload.speaker_id), None)
-    runtime_message_text = runtime_user_message(payload, speaker_name=payload_speaker_name)
+    runtime_message_text = runtime_user_message(payload, speaker_name=roster_names.get(payload.speaker_id))
+    large_roster = len(roster) > speaker_selection.DIRECT_SPEAKER_LIMIT
+    reference_context = ""
+    if len(eligible_ids) > speaker_selection.DIRECT_SPEAKER_LIMIT:
+        # Bound by the admitted source, including regeneration's captured prefix.
+        planning_history = [m for m in recent_for_prompt if m.id != incoming_message.id
+                            and (m.created_at, m.id) < (incoming_message.created_at, incoming_message.id)]
+        planning_wire = speaker_selection.planner_messages(
+            room_characters, room_cast_roles, recent_messages=planning_history, scene=scene_state,
+            source_text=runtime_message_text, include_world=bool(conversation.world_setting_id),
+            include_summary=not full_history, battle_context=battle_control_context,
+            official_context=official_domain_context,
+        )
+        selector = speaker_selection.selector_client(preparation.primary_client)
+        response_format = speaker_selection.RESPONSE_FORMAT if selector.overrides.get("supports_json") is not False else None
+        enforce_compression_stage_capacity(planning_wire, preparation.capacity, response_format=response_format)
+        roster_stamp = [(p.participant_id, p.role) for p in character_participants]
+        job_id = generation_job.id if generation_job else None
+        session.rollback()  # Do not hold a read transaction across the extra provider call.
+        plan = await speaker_selection.select_speakers(
+            selector, planning_wire, eligible_ids=eligible_ids, roster_ids=roster.keys(),
+            conversation_id=conversation_id, response_format=response_format,
+        )
+        if job_id:
+            fresh_job = session.get(MessageGenerationJob, job_id)
+            if (not fresh_job or fresh_job.status != "running" or fresh_job.lease_owner != generation_owner
+                    or fresh_job.attempt_count != generation_attempt):
+                return replies
+            if fresh_job.cancel_requested_at is not None:
+                conversation_service.mark_message_generation_job_cancelled(session, fresh_job)
+                return replies
+        if [(p.participant_id, p.role) for p in conversation_service.get_participants(session, conversation_id)
+                if p.participant_type == "character"] != roster_stamp:
+            raise speaker_selection.SpeakerSelectionError()
+        room_characters = [roster[cid] for cid in plan.speaking_ids]
+        reference_notes = {
+            cid: conversation_service.build_continuity_context(
+                conversation_service.list_character_memories(session, conversation_id, cid, limit=2), None)
+            for cid in plan.reference_ids
+        }
+        reference_context = speaker_selection.reference_context(plan, roster, room_cast_roles, reference_notes)
+    elif large_roster and eligible_ids:
+        # A long mute list is not a reason to call the model for speaker selection.
+        room_characters = [c for c in room_characters if c.id in eligible_ids]
+        names = ", ".join(c.name for c in roster.values() if c.id in silent_character_ids)
+        reference_context = "Silent room members (reference only, not necessarily on-scene): " + prompts.compact_prompt_text(names, 360)
+
+    room_recall_exclusion_ids = set(roster)
+    character_names = roster_names if large_roster else {c.id: c.name for c in room_characters}
 
     continuity_by_character, external_memory_context_by_character = generation_preparation.manual_memory_context(
         session, conversation_id, room_characters,
@@ -446,7 +443,7 @@ async def generate_replies_from_message(
             session,
             conversation,
             text=base_recall_query,
-            active_character_ids=active_character_ids,
+            active_character_ids=room_recall_exclusion_ids,
             genre_mode=genre_mode,
             query=base_recall_query,
         )
@@ -468,6 +465,8 @@ async def generate_replies_from_message(
             relationship_context_by_character={},
             external_memory_context_by_character=external_memory_context_by_character,
             offstage_actor_context=offstage_recall.content,
+            turn_cast_context=reference_context,
+            history_character_names=character_names,
             min_bubbles=min_reply_bubbles,
             max_bubbles=max_reply_bubbles,
             min_output_tokens=token_target,
@@ -591,7 +590,7 @@ async def generate_replies_from_message(
                     LLMClient(profile="compression", purpose="conversation_compression_fallback", overrides=compression_fallback_overrides)
                     if compression_fallback_overrides else None
                 ),
-                character_ids=[character.id for character in room_characters],
+                character_ids=list(roster),
                 compression_strategy=conversation_service.normalize_compression_strategy(
                     getattr(runtime_setting, "compression_strategy", runtime_settings_service.DEFAULT_COMPRESSION_STRATEGY)
                 ),
@@ -722,7 +721,7 @@ async def generate_replies_from_message(
             context_capacity=capacity,
             commit=False,
         )
-    character_ids = [character.id for character in room_characters]
+    character_ids = list(roster)
     turn_group_id = assign_generated_turn_group(
         generated_messages,
         incoming_message=incoming_message,

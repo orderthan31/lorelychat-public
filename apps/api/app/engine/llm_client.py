@@ -539,6 +539,11 @@ class LLMClient:
 
     async def _chat(self, messages: list[dict], *, response_format: dict | None = None, conversation_id: str | None = None) -> LLMResponse:
         if self.settings.llm_mock:
+            if self.purpose == 'chat_speaker_selection':
+                roster = json.loads(messages[-1]['content'])['roster']
+                mock_id = next(row['id'] for row in roster if row['can_speak'])
+                selection = {'primary_id': mock_id, 'supporting_ids': [], 'reference_ids': []}
+                return LLMResponse(content=json.dumps(selection), provider='mock', model='mock')
             user_text = _mock_visible_user_text(next((m.get("content", "") for m in reversed(messages) if m.get("role") == "user"), ""))
             if (response_format or {}).get("name") == "free_body_replies":
                 return LLMResponse(content=json.dumps({"replies": [{"who": "C1", "text": f"Mock reply to: {user_text[:80]}"}]}), provider="mock", model="mock")
