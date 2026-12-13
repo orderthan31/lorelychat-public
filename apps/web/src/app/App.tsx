@@ -141,8 +141,8 @@ export function App() {
   const [roomEditDraft, setRoomEditDraft] = useState<any>({ title: '', world_setting_id: '', user_description: '', participants: [] });
   const [characterAId, setCharacterAId] = useState('');
   const [characterBId, setCharacterBId] = useState('');
-  const [multiCharacterIds, setMultiCharacterIds] = useState<string[]>(['']);
-  const [multiCharacterRoles, setMultiCharacterRoles] = useState<string[]>(['primary']);
+  const [multiCharacterIds, setMultiCharacterIds] = useState<string[]>(['', '']);
+  const [multiCharacterRoles, setMultiCharacterRoles] = useState<string[]>(['primary', '']);
   const [scene, setScene] = useState<any>({ location: '작업방', mood: '개발 테스트', seed: '오늘의 개발 방향을 짧게 정리합니다.', opening_scene: '', opening_line: '', tone_preset: '', relationship_archetype: '', compression_focus: '', tts_enabled: false });
   const renderChatImages = useUiStore((state) => state.renderChatImages);
   const setRenderChatImages = useUiStore((state) => state.setRenderChatImages);
@@ -214,7 +214,10 @@ export function App() {
       .catch(error => { if (active && visit.current) setStatus(String(error?.message || error)); });
     return () => { active = false; };
   }, [chatPanelReady, chatPanel.open, selectedConversationId]);
-  const defaultCastRoleForSlot = (index) => CAST_ROLE_PRESETS.filter((preset) => preset.key)[index]?.key || 'support';
+  const defaultCastRoleForSlot = (index) => {
+    const key = CAST_ROLE_PRESETS.filter((preset) => preset.key)[index]?.key;
+    return key === 'silent' ? '' : key || 'support';
+  };
 
   async function refetchRuntimeDefaultSetting() {
     const result = await bootstrap.runtimeDefault.refetch();

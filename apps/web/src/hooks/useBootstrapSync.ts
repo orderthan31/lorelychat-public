@@ -36,8 +36,7 @@ export function useBootstrapSync({
     setCharacterBId((current) => current || list[1]?.id || '');
     setMultiCharacterIds((current) => {
       const defaults = [list[0]?.id || '', list[1]?.id || ''];
-      const next = current.length >= 2 ? [...current] : ['', ''];
-      return next.map((id, index) => id || defaults[index] || '');
+      return current.map((id, index) => id || defaults[index] || '');
     });
   }, [bootstrap.characters.data, setCharacterAId, setCharacterBId, setMultiCharacterIds]);
 

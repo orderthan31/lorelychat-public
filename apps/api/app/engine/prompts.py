@@ -576,6 +576,8 @@ def build_multi_character_prompt_harness(
     command_overlay_plan=None,
     comparison_options: ComparisonOptions | None = None,
     include_world: bool | None = None,
+    turn_cast_context: str = "",
+    history_character_names: dict[str, str] | None = None,
 ) -> PromptHarness:
     if include_world is None:
         include_world = bool(scene_state and scene_state.world_seed)
@@ -583,7 +585,9 @@ def build_multi_character_prompt_harness(
     full_history = comparison.context_policy == "full_history"
     has_durable_history = bool(recent_messages or (scene_state and (
         scene_state.summary or scene_state.last_compression_source_message_id)))
-    character_names = {character.id: character.name for character in characters}
+    character_names = history_character_names if history_character_names is not None else {
+        character.id: character.name for character in characters
+    }
     raw_messages = list(recent_messages) if full_history else messages_after_scene_summary_boundary(
         recent_messages,
         scene_state,
@@ -663,6 +667,9 @@ Use exact IDs and visible names; storytelling uses empty ID/name. Keep total rep
         PromptSection("offstage_actor_recall", "Relevant offstage actor", offstage_actor_context or "", "domain_actor.offstage_recall", "router:offstage_actor_context", 320, False),
         PromptSection("genre_mode", "Genre routing", build_genre_mode_policy(genre_mode), "conversation.genre_mode", f"genre_route:{genre_mode}", 120, False),
     ]
+    if turn_cast_context:
+        sections.append(PromptSection("turn_cast", "Selected speakers and references", turn_cast_context,
+            "runtime.speaker_selection", "current_turn_cast", approx_tokens(turn_cast_context) + 16, True))
     if not genre_mode:
         sections = [s for s in sections if s.key not in {"genre_mode", "official_domain_state", "battle_control_hint"}]
     elif not include_world and not official_domain_context:

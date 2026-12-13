@@ -12,7 +12,7 @@ from app.services import conversation_service
 from app.services.conversation_service import apply_conversation_compression_update
 from app.services.context_management_service import ContextCapacity
 from app.api.conversations import ContextMaintenanceRequired, _serialize_generation_sse_event, normalize_incoming_message
-from app.services.generation_execution import run_message_generation_job_in_session as _run_message_generation_job_in_session, assign_generated_turn_group, persist_generated_reply_messages, runtime_user_message, select_runtime_room_characters
+from app.services.generation_execution import run_message_generation_job_in_session as _run_message_generation_job_in_session, assign_generated_turn_group, persist_generated_reply_messages, runtime_user_message
 from app.services.post_commit_execution import build_generated_turn_post_commit_tasks
 from app.engine.character_runtime import generation_control_reserve_tokens
 from app.schemas.conversations import MessageCreate
@@ -644,23 +644,6 @@ def test_context_hides_offstage_character_memories_until_character_rejoins(clien
     body_after_rejoin = client.get(f"/conversations/{room['id']}/context").json()
 
     assert "방에 없는 캐릭터 장기 기억" in [item["content"] for item in body_after_rejoin["memories"]]
-
-
-def test_oversized_league_room_generation_uses_recent_active_characters_only():
-    characters = [type("RuntimeChar", (), {"id": f"char_{idx}"})() for idx in range(1, 9)]
-    recent_messages = [
-        Message(id="m1", conversation_id="conv", speaker_type="character", speaker_id="char_5", content="다섯 번째 반응"),
-        Message(id="m2", conversation_id="conv", speaker_type="character", speaker_id="char_7", content="일곱 번째 반응"),
-        Message(id="m3", conversation_id="conv", speaker_type="user", speaker_id="user_001", content="둘 다 이어가"),
-    ]
-
-    selected = select_runtime_room_characters(
-        room_characters=characters,
-        recent_messages=recent_messages,
-        payload=MessageCreate(speaker_type="user", speaker_id="user_001", content="둘 다 이어가"),
-    )
-
-    assert [character.id for character in selected] == ["char_5", "char_7"]
 
 
 def test_user_message_in_character_character_room_gets_character_feedback(client):
