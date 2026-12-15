@@ -23,7 +23,7 @@ class _CredentialSafeRoute(APIRoute):
         async def safe_handler(request):
             try:
                 return await handler(request)
-            except RequestValidationError as error:
+            except RequestValidationError:
                 if request.url.path.startswith('/model-provider-accounts'):
                     # FastAPI's default validation response includes rejected
                     # input values (including an entire malformed credential).

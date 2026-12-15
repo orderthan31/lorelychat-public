@@ -33,7 +33,7 @@ from app.engine.text_scanner import check_legacy_ownership, unique_object, requi
 from app.engine.prompt_harness import PromptHarness, approx_tokens
 from app.engine.prompt_graph import build_prompt_generation_graph, run_prompt_generation_pipeline
 from app.engine.prompts import build_character_messages, build_multi_character_prompt_harness, is_silent_cast_role
-from app.schemas.dialogue import CharacterReply, MultiCharacterReply
+from app.schemas.dialogue import CharacterReply
 from app.engine import free_body_protocol as free_body
 from app.engine.free_body_prefix_recovery import prove_reply_prefix
 from app.engine import command_overlay

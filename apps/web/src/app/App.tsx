@@ -35,11 +35,7 @@ import type { DrawerTab } from '../components/organisms/ConversationInfoDrawer';
 import { ChatSettingsBubble } from '../components/organisms/RuntimeSettings';
 import { ResourceDetailFeedback } from '../components/molecules/ResourceDetailFeedback';
 import { ResourceListBoundary } from '../components/molecules';
-import { CharacterCardPreviewModal } from '../components/organisms';
-import { AvatarPreviewModal } from '../components/organisms';
-import { AppShell } from '../components/organisms';
-
-import { ConversationInfoDrawer } from '../components/organisms';
+import { AppShell, AvatarPreviewModal, CharacterCardPreviewModal, ConversationInfoDrawer } from '../components/organisms';
 import { HomeView } from '../views/Home';
 import { ConversationCreateView } from '../views/ConversationCreate';
 import { CharactersListView } from '../views/Characters';
@@ -139,8 +135,7 @@ export function App() {
   const [conversationThumbnailUrl, setConversationThumbnailUrl] = useState('');
   const [userDescription, setUserDescription] = useState('');
   const [roomEditDraft, setRoomEditDraft] = useState<any>({ title: '', world_setting_id: '', user_description: '', participants: [] });
-  const [characterAId, setCharacterAId] = useState('');
-  const [characterBId, setCharacterBId] = useState('');
+
   const [multiCharacterIds, setMultiCharacterIds] = useState<string[]>(['', '']);
   const [multiCharacterRoles, setMultiCharacterRoles] = useState<string[]>(['primary', '']);
   const [scene, setScene] = useState<any>({ location: '작업방', mood: '개발 테스트', seed: '오늘의 개발 방향을 짧게 정리합니다.', opening_scene: '', opening_line: '', tone_preset: '', relationship_archetype: '', compression_focus: '', tts_enabled: false });
@@ -597,8 +592,6 @@ export function App() {
   useBootstrapSync({
     bootstrap,
     setBackendOnline,
-    setCharacterAId,
-    setCharacterBId,
     setMultiCharacterIds,
     setRuntimeDefaultSetting,
     setConversationRuntimeSetting,

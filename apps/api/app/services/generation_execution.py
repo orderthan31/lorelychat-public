@@ -480,7 +480,6 @@ async def generate_replies_from_message(
         )
 
     prepared_harness = None
-    pressure_plan = None
     generation_mandatory_without_current = 0
     catchup_batches = 0
     if context_mode == "automatic" and not full_history:
@@ -620,7 +619,6 @@ async def generate_replies_from_message(
         )
         scene_state = evaluation.scene_state
         prepared_harness = evaluation.harness
-        pressure_plan = evaluation.plan
         generation_mandatory_without_current = evaluation.mandatory_without_current
         job_mapping = evaluation.job_source_message_ids
     else:

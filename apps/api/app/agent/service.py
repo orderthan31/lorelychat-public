@@ -5,15 +5,13 @@ import hashlib
 import hmac
 import io
 import json
-import os
-import re
 import secrets
 from uuid import uuid4
 
 from sqlalchemy import select, text
 from sqlmodel import Session
 from app.agent import models as m
-from app.agent.contracts import (AgentError, Principal, SCOPES, SettingsUpdate, ClientInput,
+from app.agent.contracts import (AgentError, Principal, SettingsUpdate, ClientInput,
     CHARACTER_FIELDS, WORLD_FIELDS, ContextSelection, MessageInput, ImagePlanInput, RegistrationBody)
 from app.db.models import Character, WorldSetting, CharacterAsset, utc_now
 from app.schemas.characters import CharacterCreate, CharacterUpdate, DEFAULT_TRAIT_SCORES, DEFAULT_FORBIDDEN_RULES

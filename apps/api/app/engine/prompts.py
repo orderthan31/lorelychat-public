@@ -293,15 +293,6 @@ def format_character_card(character: Character, *, mark: str = "") -> str:
     return "\n".join(parts)
 
 
-def format_compact_character_card(character: Character, *, per_character_char_budget: int = 520) -> str:
-    """Compatibility entry point: authored cards are indivisible complete units.
-
-    The historical per-card target is diagnostic only, not permission to clip
-    persona, speech, or rules. Pressure is handled by the context budget guard.
-    """
-    return format_character_card(character)
-
-
 def is_silent_cast_role(role: str | None) -> bool:
     return (role or "").strip().lower().replace("-", "_").replace(" ", "_") == "silent"
 

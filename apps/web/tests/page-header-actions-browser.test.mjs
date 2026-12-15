@@ -54,7 +54,7 @@ try {
  const origin='http://127.0.0.1:'+server.httpServer.address().port;
  let cases=0;
  for(const [width,height] of [[320,568],[390,844],[820,1180],[1024,768],[1440,1000]]){
-  const page=await browser.newPage({viewport:{width,height}}); const errors=[];
+  const page=await browser.newPage({viewport:{width,height}, reducedMotion:'reduce'}); const errors=[];
   page.on('pageerror',e=>{errors.push(e.message); console.error('fixture error',e.message);});
   await page.addInitScript(()=>localStorage.setItem('lorechat-language','ko'));
   await page.route('**/*',route=>{const u=new URL(route.request().url());return u.origin!==origin||u.pathname.startsWith('/api/')?route.abort():route.continue();});
@@ -88,7 +88,41 @@ try {
    await page.evaluate(()=>window.setBusy(true)); await expect(primary).toBeDisabled();
    await page.evaluate(()=>window.setBusy(false)); await expect(primary).toBeEnabled();
    if(kind==='character'){
-    await page.getByRole('textbox',{name:'페르소나',exact:true}).fill('Changed authored persona');
+    const inline = page.getByRole('textbox',{name:'페르소나',exact:true});
+    await inline.fill('Changed authored persona');
+    if (width === 320 || width === 1440) {
+     const expand = page.getByRole('button', {name:'페르소나 · 크게 쓰기',exact:true});
+     await expand.click();
+     const dialog = page.getByRole('dialog', {name:'페르소나',exact:true});
+     const editor = dialog.getByRole('textbox');
+     await expect(editor).toBeFocused();
+     await expect.poll(async () => Math.round((await dialog.boundingBox()).width)).toBe(width === 320 ? width : 720);
+     const input = await editor.elementHandle();
+     await page.setViewportSize({width: width === 320 ? 820 : 690, height});
+     await expect(editor).toBeFocused();
+     assert.equal(await input.evaluate(node => node === document.activeElement), true, 'editor stays mounted across mode change');
+     await page.setViewportSize({width,height});
+     const close = dialog.getByRole('button',{name:'닫기',exact:true});
+     await expect(close).toBeInViewport();
+     const writingArea = await editor.boundingBox();
+     const toolbar = await close.boundingBox();
+     assert.ok(writingArea.height >= height * .6 && toolbar.y + toolbar.height <= writingArea.y,
+       'writing area fills the dialog below its toolbar, not just the default textarea rows');
+     if (width === 320) {
+      await page.setViewportSize({width:690,height:285});
+      await expect.poll(async () => Math.round((await dialog.boundingBox()).height)).toBe(285);
+      await expect(close).toBeInViewport();
+      assert.ok((await editor.boundingBox()).height >= 160, 'short landscape keeps room for writing');
+      await page.setViewportSize({width,height});
+     }
+     await expect(editor).toHaveValue('Changed authored persona');
+     await editor.fill('확대해서 쓴 한글 초안');
+     await page.keyboard.press('Escape');
+     await expect(dialog).toBeHidden();
+     await expect(expand).toBeFocused();
+     await expect(inline).toHaveValue('확대해서 쓴 한글 초안');
+     await inline.fill('Changed authored persona');
+    }
     await page.getByRole('button',{name:'기본',exact:true}).click();
     await page.getByRole('button',{name:'프롬프트',exact:true}).click();
     await expect(page.getByRole('textbox',{name:'페르소나',exact:true})).toHaveValue('Changed authored persona');
@@ -123,5 +157,5 @@ try {
   }
   await page.close();
  }
- console.log('PASS '+cases+' real AppShell synthetic editor/viewport cases; persistence, busy state, draft tabs, help, add and embedding');
+ console.log('PASS '+cases+' real AppShell editor/viewport cases; form ownership, busy state, draft tabs, focus editor, help, add and embedding');
 } finally {await browser?.close();await server.close();}

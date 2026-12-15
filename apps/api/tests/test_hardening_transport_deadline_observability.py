@@ -1,4 +1,3 @@
-from app.db.llm_telemetry import SQLTelemetryWriter
 """Shared deadline, cancellation, circuit ownership and attempt ledger proofs."""
 import asyncio
 import time
@@ -11,7 +10,8 @@ from sqlmodel import Session, select
 from app.engine import llm_client as llm
 from app.engine import litellm_transport as sdk
 from app.engine.llm_transport_deadline import TASK_DEADLINE
-from app.engine.llm_error_types import LLMTaskDeadlineError, LLMPolicyBlockedError
+from app.db.llm_telemetry import SQLTelemetryWriter
+from app.engine.llm_error_types import LLMPolicyBlockedError, LLMResponseEvidenceError, LLMTaskDeadlineError
 from app.db.models import LLMUsageEvent
 from test_litellm_transport import make, native, wire
 
@@ -107,7 +107,7 @@ async def test_malformed_paid_attempt_ledger_readback(wire,monkeypatch,engine,pa
     monkeypatch.setattr(llm.LLMClient,'_record_transport_failure',_REAL_FAILURE)
     body=b'{"choices":[],"choices":[]}' if payload=='duplicate' else b'not json'
     wire[1].append(httpx.Response(200,json=payload) if payload is None or isinstance(payload,dict) else httpx.Response(200,content=body))
-    with pytest.raises(llm.LLMResponseEvidenceError):await make(model_option_key='option-a').chat([])
+    with pytest.raises(LLMResponseEvidenceError):await make(model_option_key='option-a').chat([])
     with Session(engine) as session:
         rows=session.exec(select(LLMUsageEvent)).all()
         assert len(rows)==1

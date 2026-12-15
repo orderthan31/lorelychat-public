@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
-from sqlmodel import Session, delete, select
+from sqlmodel import Session, select
 
 from app.db.models import LLMPromptSnapshot
 

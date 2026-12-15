@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 import httpx
 from sqlmodel import Session, select
 
-from app.db.models import ModelOption, ModelProviderAccount, utc_now
+from app.db.models import ModelOption, ModelProviderAccount
 from app.schemas.model_providers import (
     ModelInputCapabilities,
     ModelOptionManualCreate,

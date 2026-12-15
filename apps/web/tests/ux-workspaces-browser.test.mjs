@@ -8,6 +8,7 @@ import react from '@vitejs/plugin-react';
 import tailwind from '@tailwindcss/vite';
 import {chromium,expect} from '@playwright/test';
 const listsOnly=process.env.UX_LISTS_ONLY==='1';
+const statisticsOnly=process.argv.includes('--statistics-only');
 const out=process.env.UX_ARTIFACT_DIR;if(out)mkdirSync(out,{recursive:true});
 const plugin={name:'ux-workspaces-fixture',configureServer(server){server.middlewares.use('/workspace-fixture',async(_req,res)=>{res.setHeader('Content-Type','text/html');res.end(await server.transformIndexHtml('/workspace-fixture','<html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script type="module" src="/tests/ux-workspaces.fixture.tsx"></script></body></html>'));});}};
 const cacheDir = mkdtempSync(join(tmpdir(), 'integration-repair-vite-'));
@@ -23,6 +24,16 @@ try{
   await page.goto(`${origin}/workspace-fixture?view=${view}${view==='models'?'#models':''}`);return page;
  }
  const overflow=async page=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0,'no document horizontal overflow');
+ if (!listsOnly || statisticsOnly) {
+  const stats = await pageFor(1440, 1000, 'statistics');
+  const metrics = stats.locator('[data-usage-summary] dd');
+  await expect(metrics.first()).toHaveText('—');
+  await expect(metrics.nth(1)).toHaveText('0');
+  await overflow(stats);
+  checks.push('statistics unknown and measured zero remain distinct');
+  await stats.close();
+ }
+ if (!statisticsOnly) {
  if(!listsOnly) for(const [width,height] of [[320,568],[390,844],[820,1180],[1024,768],[1440,1000]])for(const theme of ['light','dark']){
   const page=await pageFor(width,height,'models','ko',theme);await expect(page.locator('[data-model-row]')).toHaveCount(5);
   if(width<960){const toggle=page.locator('[data-model-filter-toggle]');await expect(toggle).toHaveAttribute('aria-expanded','false');await expect(page.locator('[data-model-filter-fields]')).toBeHidden();await toggle.click();await expect(page.locator('[data-model-filter-fields]')).toBeVisible();await toggle.click();}
@@ -86,6 +97,6 @@ try{
   if(width<1100){await page.keyboard.press('Escape');await expect(page.locator('[role="dialog"]')).toHaveCount(0);await expect(page.locator('.asset-grid button').first()).toBeFocused();assert.equal(await page.evaluate(()=>document.documentElement.style.overflow),'');}
   checks.push(`asset preview ${width} modal/docked, reachable nonoverlapping save and last field`);await page.close();
  }
- if(!listsOnly){const stats=await pageFor(1440,1000,'statistics');await expect(stats.locator('[data-usage-summary]')).toHaveCount(1);await expect(stats.locator('[data-usage-summary] dd').first()).toHaveText('—');await expect(stats.locator('[data-usage-summary] dd').nth(1)).toHaveText('0');await overflow(stats);checks.push('statistics unknown and measured zero remain distinct');await stats.close();}
+ }
  assert.deepEqual(writes,[],'no mutation requests sent');assert.deepEqual(errors,[],'no page errors');console.log(JSON.stringify({status:'PASS',checks:checks.length,cases:checks,pageErrors:errors,mutationRequests:writes}));if(out)writeFileSync(`${out}/result.json`,JSON.stringify({status:'PASS',checks,cases:checks.length,pageErrors:errors,mutationRequests:writes},null,2)+'\n');
 }finally{await browser?.close();await server.close(); rmSync(cacheDir, { recursive: true, force: true }); }

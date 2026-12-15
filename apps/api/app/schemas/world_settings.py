@@ -1,6 +1,6 @@
 from datetime import datetime
 from app.schemas.input_policy import RequestModel
-from pydantic import BaseModel, Field
+from pydantic import Field
 
 
 class WorldSettingBase(RequestModel):

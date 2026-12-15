@@ -9,8 +9,6 @@ type RuntimeSetting = { scope?: string; [key: string]: unknown };
 export type BootstrapSyncOptions = {
   bootstrap: BootstrapResourcesState;
   setBackendOnline: Setter<boolean>;
-  setCharacterAId: Setter<string>;
-  setCharacterBId: Setter<string>;
   setMultiCharacterIds: Setter<string[]>;
   setRuntimeDefaultSetting: Setter<RuntimeSetting>;
   setConversationRuntimeSetting: Setter<RuntimeSetting>;
@@ -20,8 +18,6 @@ export type BootstrapSyncOptions = {
 export function useBootstrapSync({
   bootstrap,
   setBackendOnline,
-  setCharacterAId,
-  setCharacterBId,
   setMultiCharacterIds,
   setRuntimeDefaultSetting,
   setConversationRuntimeSetting,
@@ -32,13 +28,11 @@ export function useBootstrapSync({
   useEffect(() => {
     const list = bootstrap.characters.data as NamedEntity[] | undefined;
     if (!list) return;
-    setCharacterAId((current) => current || list[0]?.id || '');
-    setCharacterBId((current) => current || list[1]?.id || '');
     setMultiCharacterIds((current) => {
       const defaults = [list[0]?.id || '', list[1]?.id || ''];
       return current.map((id, index) => id || defaults[index] || '');
     });
-  }, [bootstrap.characters.data, setCharacterAId, setCharacterBId, setMultiCharacterIds]);
+  }, [bootstrap.characters.data, setMultiCharacterIds]);
 
   useEffect(() => {
     const setting = bootstrap.runtimeDefault.data as RuntimeSetting | undefined | null;

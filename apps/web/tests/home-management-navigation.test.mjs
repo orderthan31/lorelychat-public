@@ -1,24 +1,59 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
-import ts from 'typescript';
-import * as icons from 'lucide-react';
-const text = path => readFileSync(new URL(path, import.meta.url), 'utf8');
-const env = {AgentLauncher:()=>null,AgentSurface:()=>null,React,...icons,useState:React.useState,PageHeaderTarget:React.createContext(null),useEffect:()=>{},useUiStore:selector=>selector({theme:'light',toggleTheme:()=>{}}),useI18n:()=>({t:key=>key}),pageTitle:route=>route.page,lorelyHorizontalLogoUrlForTheme:()=>'/logo.svg',WebpImage:props=>React.createElement('img',props),Button:({variant,size,children,...props})=>React.createElement('button',props,children)};
-function load(path,names){const source=ts.transpileModule(text(path),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React}}).outputText.replace(/^import .*;\n/gm,'').replace(/export /g,'');return new Function('env',`with(env){${source};return {${names.join(',')}};}`)(env);}
-Object.assign(env,load('../src/router/managementNavigation.ts',['MANAGEMENT_NAV_ITEMS','isManagementRoute']));
-Object.assign(env,load('../src/components/organisms/Drawer.tsx',['Drawer']));
-const {AppShell}=load('../src/components/organisms/AppShell.tsx',['AppShell']);
-for(const page of ['home','characters','worldSettings','conversations','conversationDetail','settings','modelSettings','chatCommands','presets']){
- const common={route:{page},navigate:()=>{},backendOnline:true,drawerOpen:false,setDrawerOpen:()=>{},children:'content'};
- const shell=renderToStaticMarkup(React.createElement(AppShell,common));
- const drawer=renderToStaticMarkup(React.createElement(env.Drawer,{route:{page},navigate:()=>{},backendOnline:true,open:true,close:()=>{}}));
- assert.equal(shell.includes('class="app-tool-nav"'),page==='home',`${page}: desktop home management links`);
- for(const item of env.MANAGEMENT_NAV_ITEMS){
-  assert.equal(shell.includes(`href="${item.path}"`),page==='home',`${page}: desktop ${item.path}`);
-  assert.equal(drawer.includes(`>${item.label}</button>`),page==='home',`${page}: mobile ${item.label}`);
- }
- assert.ok(drawer.includes('주요 메뉴')&&drawer.includes('앱 상태와 테마'));
+import { chromium, expect } from '@playwright/test';
+import { createServer } from 'vite';
+import { testViteCacheDir } from './isolated-vite-cache.mjs';
+
+const server = await createServer({
+  cacheDir: testViteCacheDir,
+  envFile: false,
+  server: {
+    host: '127.0.0.1', port: 0, hmr: false, watch: null,
+    proxy: { '/api': 'http://127.0.0.1:1', '/uploads': 'http://127.0.0.1:1' },
+  },
+  logLevel: 'error',
+});
+let browser;
+try {
+  await server.listen();
+  const origin = `http://127.0.0.1:${server.httpServer.address().port}`;
+  browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1440, height: 850 }, reducedMotion: 'reduce' });
+  const errors = [];
+  const writes = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => localStorage.setItem('lorechat-language', 'ko'));
+  await page.route('**/*', async route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.origin !== origin) return route.abort();
+    if (!['GET', 'HEAD'].includes(request.method())) {
+      writes.push(url.pathname);
+      return route.abort();
+    }
+    if (url.pathname.startsWith('/api/')) return route.fulfill({ json: [] });
+    return route.continue();
+  });
+  await page.goto(origin);
+  const header = page.getByRole('banner');
+  for (const label of ['커맨드', '프리셋']) await expect(header.getByRole('link', { name: label, exact: true })).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const openMenu = () => page.getByRole('button', { name: '메뉴 열기', exact: true }).click();
+  const navigation = page.getByRole('navigation', { name: '주요 메뉴', exact: true });
+  await openMenu();
+  await expect(navigation.getByRole('link', { name: '커맨드', exact: true })).toBeVisible();
+  await expect(navigation.getByRole('link', { name: '프리셋', exact: true })).toBeVisible();
+  await navigation.getByRole('link', { name: '대화방', exact: true }).click();
+  await expect(page).toHaveURL(`${origin}/conversations`);
+  await expect(navigation).toBeHidden();
+  await openMenu();
+  for (const label of ['커맨드', '프리셋']) await expect(navigation.getByRole('link', { name: label, exact: true })).toHaveCount(0);
+  await expect(navigation.getByRole('link', { name: '홈', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /모드로 전환/ })).toBeVisible();
+  assert.deepEqual(errors, []);
+  assert.deepEqual(writes, []);
+  console.log('PASS actual home shortcuts, home-only drawer navigation and persistent footer');
+} finally {
+  await browser?.close();
+  await server.close();
 }
-console.log('PASS home-only management navigation across nine production route cases; original primary navigation and footer retained');

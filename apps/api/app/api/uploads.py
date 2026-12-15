@@ -1,7 +1,7 @@
 from pathlib import Path
 from uuid import uuid4
 
-from fastapi import APIRouter, File, HTTPException, Request, UploadFile
+from fastapi import APIRouter, File, Request, UploadFile
 from app.core.config import get_settings
 from app.core.upload_files import read_verified_image, ensure_private_upload_directory
 

@@ -18,7 +18,14 @@ Focused behavior runners include:
 - `node tests/page-header-settings-browser.test.mjs`: provider/model creation,
   error recovery, draft focus and null/default preservation on save.
 - `node tests/page-header-actions-browser.test.mjs`: native form validation,
-  one primary submit, busy/disabled state, draft retention and participant Add.
+  one primary submit, busy/disabled state, participant Add, and expanded editor
+  focus/draft retention across mobile, landscape and desktop modes. This is the
+  single suite for the shared editor/header matrix.
+- `node tests/ux-workspaces-browser.test.mjs --statistics-only`: rendered
+  statistics distinguish missing metrics from measured zero. The default run
+  also checks the other workspaces.
+- `node tests/home-management-navigation.test.mjs`: real app shortcuts and
+  drawer navigation without stripping imports or replacing the layout stack.
 - `node tests/agent-image-leaves.test.mjs`: production image/error leaves,
   translation, deferred blob loading, errors, object-URL cleanup and stale results.
 - `node tests/feature-controllers.test.mjs`: server-state/cache and extracted

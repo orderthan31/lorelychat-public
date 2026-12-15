@@ -5,7 +5,6 @@ The application owns retries; the SDK owns provider request serialization.
 """
 from __future__ import annotations
 
-import asyncio
 from copy import deepcopy
 from dataclasses import dataclass, field
 import logging
@@ -21,7 +20,7 @@ from app.engine.provider_capabilities import safe_count, safe_model_version
 
 
 from app.engine.llm_error_types import LLMConfigurationError, LLMResponseEvidenceError, LLMPolicyError
-from app.engine.llm_transport_deadline import bounded_close, remaining_seconds
+from app.engine.llm_transport_deadline import bounded_close
 
 
 class TransportConfigurationError(LLMConfigurationError):

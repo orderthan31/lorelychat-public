@@ -24,7 +24,7 @@ from app.engine.provider_capabilities import capabilities, safe_count, safe_mode
 from app.engine.llm_error_types import (
     LLMTerminalError, LLMPolicyBlockedError, LLMAuthenticationError,
     LLMRequestError, LLMConfigurationError, LLMCapabilityError,
-    LLMResponseEvidenceError, LLMTaskDeadlineError,
+    LLMTaskDeadlineError,
 )
 from app.engine.llm_transport_deadline import TASK_DEADLINE, deadline_seconds, remaining_seconds, within_deadline
 
