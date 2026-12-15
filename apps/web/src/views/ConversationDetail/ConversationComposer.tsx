@@ -51,7 +51,7 @@ export function ConversationComposer({
   return (<>
     <form
       className="composer"
-      data-modernized="채팅 컴포저 design-system primitive marker"
+
       onSubmit={(event) => { event.preventDefault(); sendConversationMessage(); }}
     >
       <div className="composer-input-wrap">

@@ -133,11 +133,11 @@ export function CharacterAssetsPanel({ character, assets = [], loading = false, 
     });
   };
   if (!character?.id) return null;
-  return <section className="asset-workspace grid gap-3.5" data-asset-inspector={wideInspector && !!selectedAsset} data-modernized="캐릭터 에셋 패널 design-system primitive marker">
+  return <section className="asset-workspace grid gap-3.5" data-asset-inspector={wideInspector && !!selectedAsset}>
     <FormSection
       title={`${character.name || t('캐릭터')} · ${t('에셋 갤러리')}`}
       action={<Button type="button" className="w-auto" onClick={() => setShowCreate((value) => !value)}>{t(showCreate ? '추가 닫기' : '+ 에셋 추가')}</Button>}
-      data-modernized="캐릭터 에셋 컨트롤 flat form section"
+
     >
       <small className="text-xs text-muted">{loading ? t('불러오는 중…') : formatUiCount(assets.length, 'items', locale)}</small>
       {showCreate && <div className="grid gap-2.5 border-t border-border pt-3">

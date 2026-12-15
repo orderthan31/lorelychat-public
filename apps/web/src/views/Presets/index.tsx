@@ -49,7 +49,7 @@ export function PresetsView({
   const suspenseFilteredPresets = useMemo(() => loadedPresets.filter((preset) => matchesQuery(preset, presetQuery, ['preset_type', 'title', 'content', 'description'])), [loadedPresets, presetQuery]);
   const safePage = Math.min(presetPage, pageCount(suspenseFilteredPresets.length));
   const suspenseVisiblePresets = paginate(suspenseFilteredPresets, safePage);
-  return <section className="panel page grid gap-3" aria-busy={presetListQuery.isFetching} data-page="presets-list" data-modernized="uniform resource cards suspense query">
+  return <section className="panel page grid gap-3" aria-busy={presetListQuery.isFetching} data-page="presets-list">
     <h1 className="sr-only">{t('프리셋')}</h1>
     <Input aria-label={t('프리셋 검색')} value={presetQuery} onChange={(e) => { setPresetQuery(e.target.value); setPresetPage(1); }} placeholder={t('타입, 제목, 내용 검색')} />
     <ResourceListPendingBar pending={presetListQuery.isFetching} />

@@ -100,7 +100,7 @@ export function StatisticsView({ conversations = [] }: StatisticsViewProps) {
         setEndDate(toLocalDateInput(new Date()));
     } }, [preset]);
     const stats = useQuery({ queryKey: ['usage-statistics', selectedConversationId, query], queryFn: async () => { const [all, room] = await Promise.all([conversationApi.usageSummary(query), selectedConversationId ? conversationApi.usage(selectedConversationId, query) : Promise.resolve(null)]); return { all: all as UsageSummary, room: room as UsageSummary | null }; } });
-    return <section className="panel page statistics-workspace" data-page="statistics" aria-busy={stats.isFetching} data-modernized="통계 페이지 design-system primitive marker">
+    return <section className="panel page statistics-workspace" data-page="statistics" aria-busy={stats.isFetching}>
     <header className="statistics-toolbar">
       <label>{t('기간 프리셋')}<Select value={preset} onChange={e => setPreset(e.target.value as RangePreset)}><option value="7d">{t('최근 7일')}</option><option value="30d">{t('최근 30일')}</option><option value="90d">{t('최근 90일')}</option><option value="all">{t('전체 기간')}</option><option value="custom">{t('직접 선택')}</option></Select></label>
       <label>{t('시작일')}<Input type="date" value={startDate} disabled={preset === 'all'} onChange={e => { setPreset('custom'); setStartDate(e.target.value); }}/></label>

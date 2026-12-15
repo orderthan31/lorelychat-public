@@ -116,7 +116,7 @@ export function ConversationsListView({ conversations = [], busy = false, naviga
   const visibleConversations = filteredConversations.slice((safePage - 1) * LIST_PAGE_SIZE, safePage * LIST_PAGE_SIZE);
 
 
-  return <section className="panel page grid gap-3" aria-busy={conversationQuery.isFetching} data-page="conversations-list" data-modernized="uniform resource cards and corner actions suspense query">
+  return <section className="panel page grid gap-3" aria-busy={conversationQuery.isFetching} data-page="conversations-list">
     <h1 className="sr-only">{t('대화방 목록')}</h1>
     <Input aria-label={t('대화방 검색')} value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('대화방명, 장르, 참여 캐릭터 검색')} />
     <ResourceListPendingBar pending={conversationQuery.isFetching} />

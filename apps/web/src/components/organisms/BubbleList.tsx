@@ -294,7 +294,7 @@ function BubbleListContent({ messages, characters, onAvatarPreview, bottomRef, t
     if (olderPagingReady && node.scrollTop < 80 && hasOlderMessages && !loadingOlderMessages) onLoadOlderMessages?.();
   };
 
-  return <div className="chat-thread" data-chat-view={viewMode} style={{ overflowAnchor: 'none' }} tabIndex={0} ref={threadRef} onScroll={handleThreadScroll} data-modernized="채팅 버블 design-system primitive marker">
+  return <div className="chat-thread" data-chat-view={viewMode} style={{ overflowAnchor: 'none' }} tabIndex={0} ref={threadRef} onScroll={handleThreadScroll}>
     <div role="status" aria-live="polite" aria-atomic="true" className={copyFeedback ? 'sticky top-0 z-30 shrink-0 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground' : 'sr-only'}>{copyFeedback ? t(copyFeedback) : ''}</div>
     {hasOlderMessages && <div className="grid place-items-center pb-2 pt-1"><Button type="button" variant="ghost" size="sm" className="min-h-[42px] px-3 py-2" disabled={loadingOlderMessages} onClick={onLoadOlderMessages}>{t(loadingOlderMessages ? '이전 대화 불러오는 중…' : '이전 대화 더 보기')}</Button></div>}
     <div ref={windowed.listRef} role="list" data-chat-window data-total-messages={messages.length} style={{ position: 'relative', height: windowed.total, flexShrink: 0 }}>

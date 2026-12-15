@@ -20,7 +20,7 @@ export function TextareaWithExpand({ label, value, onChange, rows = 3, placehold
   const [expanded, setExpanded] = useState(false);
   const text = String(value || '');
   const change = (next: string) => onChange?.(next);
-  return <div className="expandable-field grid min-w-0 items-stretch gap-1 text-sm text-foreground" data-modernized="textarea 확장 design-system primitive marker">
+  return <div className="expandable-field grid min-w-0 items-stretch gap-1 text-sm text-foreground">
     <div className="expandable-field-head">
       <span className="expandable-field-label font-semibold" aria-hidden="true">{label}</span>
       <IconButton type="button" variant="ghost" className="expandable-field-trigger" icon={<Maximize2 size={16} />}

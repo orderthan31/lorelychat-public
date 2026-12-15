@@ -32,7 +32,7 @@ export function PresetForm({ draft, setDraft, onSave, onDelete, saving, isNew }:
   const formId = useId();
   const { t } = useI18n();
   const update = (key: string, value: unknown) => setDraft((current) => ({ ...current, [key]: value }));
-  return <form id={formId} className="stack editor-surface" data-modernized="프리셋 폼 design-system primitive marker" onSubmit={(event) => { event.preventDefault(); onSave(); }}>
+  return <form id={formId} className="stack editor-surface" onSubmit={(event) => { event.preventDefault(); onSave(); }}>
     <EditorActionBar label={t('페이지 액션')}><Button type="submit" form={formId} disabled={saving}>{t(saving ? '저장 중…' : '저장')}</Button></EditorActionBar>
     <p className="context-muted">{t('프리셋 제목과 내용은 필수입니다.')}</p>
     <div className="grid two compact"><Field label={t('프리셋 타입')}><Select value={draft.preset_type || 'speech_style'} onChange={(e) => update('preset_type', e.target.value)}><option value="speech_style">{t('캐릭터 말투')}</option></Select></Field><Field label={t('제목')}><Input value={draft.title || ''} onChange={(e) => update('title', e.target.value)} /></Field></div>

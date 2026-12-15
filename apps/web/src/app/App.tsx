@@ -37,7 +37,7 @@ import { ResourceDetailFeedback } from '../components/molecules/ResourceDetailFe
 import { ResourceListBoundary } from '../components/molecules';
 import { AppShell, AvatarPreviewModal, CharacterCardPreviewModal, ConversationInfoDrawer } from '../components/organisms';
 import { HomeView } from '../views/Home';
-import { ConversationCreateView } from '../views/ConversationCreate';
+import { ConversationCreateView, type ConversationCreateSceneDraft } from '../views/ConversationCreate';
 import { CharactersListView } from '../views/Characters';
 import { ConversationsListView } from '../views/Conversations';
 import { SettingsView } from '../views/Settings';
@@ -138,7 +138,7 @@ export function App() {
 
   const [multiCharacterIds, setMultiCharacterIds] = useState<string[]>(['', '']);
   const [multiCharacterRoles, setMultiCharacterRoles] = useState<string[]>(['primary', '']);
-  const [scene, setScene] = useState<any>({ location: '작업방', mood: '개발 테스트', seed: '오늘의 개발 방향을 짧게 정리합니다.', opening_scene: '', opening_line: '', tone_preset: '', relationship_archetype: '', compression_focus: '', tts_enabled: false });
+  const [scene, setScene] = useState<ConversationCreateSceneDraft>({ tts_enabled: false });
   const renderChatImages = useUiStore((state) => state.renderChatImages);
   const setRenderChatImages = useUiStore((state) => state.setRenderChatImages);
   const [status, setStatus] = useState('');
@@ -493,8 +493,6 @@ export function App() {
   } catch (error) { setStatus(`요청 실패 · ${error.message}`); }
   }
   function applyPreset(target, content) {
-    if (target === 'room_seed') setScene((current) => ({ ...current, seed: content }));
-    if (target === 'compression_focus') setScene((current) => ({ ...current, compression_focus: content }));
     if (target === 'user_setting') setUserDescription(content);
     if (target === 'speech_style') setDraft((current) => ({ ...current, speech_style: [current.speech_style, content].filter(Boolean).join('\n') }));
   }

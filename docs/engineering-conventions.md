@@ -1,6 +1,6 @@
 # Engineering conventions
 
-Follow the conventions in the touched area rather than reformatting unrelated files. The enforced checks are the TypeScript build/typecheck and the relevant frontend or pytest regression suites. This guide does not introduce a formatter, typechecker or test dependency.
+Follow the conventions in the touched area rather than reformatting unrelated files. Run the relevant checks before submitting.
 
 ## Frontend (`apps/web`)
 

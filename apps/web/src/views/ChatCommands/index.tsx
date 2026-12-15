@@ -173,7 +173,7 @@ function ChatCommandsList({ navigate }: { navigate: Navigate }) {
     startTransition(() => { setQuery(value); setPage(1); });
   };
 
-  return <section className="panel page grid gap-3" aria-busy={isPending || pageQuery.isFetching} data-page="chat-commands-list" data-modernized="uniform resource cards suspense query">
+  return <section className="panel page grid gap-3" aria-busy={isPending || pageQuery.isFetching} data-page="chat-commands-list">
     <h1 className="sr-only">{t('커맨드')}</h1>
     <Input aria-label={t('커맨드 검색')} value={queryInput} onChange={(e) => updateQuery(e.target.value)} placeholder={t('커맨드명, 설명, 프롬프트 검색')} />
     <ResourceListPendingBar pending={isPending || pageQuery.isFetching} />
@@ -204,7 +204,7 @@ export function ChatCommandsView({ route, navigate, chatCommands = [], chatComma
     const formDraft = route.page === 'chatCommandDetail' && draft.id !== routeId && detailCommand
       ? normalizeDraft(detailCommand)
       : normalizeDraft(draft);
-    return <section className="panel page grid gap-3" data-modernized="커맨드 상세 design-system primitive marker">
+    return <section className="panel page grid gap-3">
       <CommandForm draft={formDraft} updateDraft={updateDraft} saveChatCommand={saveChatCommand} deleteChatCommand={deleteChatCommand} busy={busy} isNew={isNew} navigate={navigate} />
     </section>;
   }

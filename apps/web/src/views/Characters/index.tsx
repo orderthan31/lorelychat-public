@@ -44,7 +44,7 @@ export function CharactersListView({ characters = [], navigate }: CharactersList
     setQueryInput(value);
     startTransition(() => { setQuery(value); setPage(1); });
   };
-  return <section className="panel page grid gap-3" aria-busy={isPending || pageQuery.isFetching} data-page="characters-list" data-modernized="uniform resource cards suspense query">
+  return <section className="panel page grid gap-3" aria-busy={isPending || pageQuery.isFetching} data-page="characters-list">
     <h1 className="sr-only">{t('캐릭터 목록')}</h1>
     <Input aria-label={t('캐릭터 검색')} value={queryInput} onChange={(e) => updateQuery(e.target.value)} placeholder={t('캐릭터명, 설명, 페르소나 검색')} />
     <ResourceListPendingBar pending={isPending || pageQuery.isFetching} />

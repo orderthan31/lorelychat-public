@@ -59,7 +59,7 @@ export function HomeView({ conversations = [], characters = [], allCharacters = 
   const worldImage = (world?: HomeWorldSettingItem | null) => world?.thumbnail_url?.trim()
     ? conversationThumbnailUrlFor(world, theme) : lorelyAppIconUrlForTheme(theme);
 
-  return <section className="page home-dashboard" data-page="home" data-modernized="추천 메인 design-system primitive marker">
+  return <section className="page home-dashboard" data-page="home">
     <HomeSection title={t('최근 대화방')} className="home-recent" actions={<Button type="button" variant="ghost" size="sm" onClick={() => navigate('/conversations')}>{t('전체 보기')}</Button>}>
       <div className="home-room-list">
         {recentRooms.length ? recentRooms.map(room => {

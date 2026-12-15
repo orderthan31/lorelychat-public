@@ -52,7 +52,7 @@ export function Drawer({ route, open, navigate, close, backendOnline }: DrawerPr
   const active = (page: string) => route.page === page || isManagementRoute(route.page, page) || (page === 'characters' && route.page.startsWith('character')) || (page === 'conversations' && route.page.startsWith('conversation')) || (page === 'worldSettings' && route.page.startsWith('worldSetting'));
   const go = (path: string) => { navigate(path); close(); };
   return <AstryxDrawer isOpen={open} onOpenChange={next => { if (!next) close(); }} label={t('주요 메뉴')} side="start" width={288} padding={0}>
-    <SideNav className="lore-side-nav" aria-label={t('주요 메뉴')} data-modernized="메뉴 드로어 design-system primitive marker"
+    <SideNav className="lore-side-nav" aria-label={t('주요 메뉴')}
       header={<div className="drawer-head flex items-center justify-between gap-2.5">
         <div className="drawer-brand min-w-0 flex-1"><WebpImage className="brand-logo-horizontal" src={lorelyHorizontalLogoUrlForTheme(theme)} alt="Lorely Chat" /></div>
         <Button type="button" variant="ghost" size="icon" className="drawer-close" data-autofocus="true" onClick={close} aria-label={t('메뉴 닫기')}><X size={18} /></Button>

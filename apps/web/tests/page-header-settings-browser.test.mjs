@@ -81,7 +81,8 @@ try {
     await manual.getByLabel(t('모델 ID'), { exact: true }).fill('synthetic-manual');
     await manual.getByLabel(t('표시명'), { exact: true }).fill('Created synthetic model');
     await manual.getByRole('button', { name: t('수동 추가'), exact: true }).click();
-    await expect(page.locator('[data-page=model-settings] [role=status]')).toContainText('Synthetic manual failure');
+    const failure = page.locator('[data-page=model-settings]').getByRole('status').filter({ hasText: 'Synthetic manual failure' });
+    await expect(failure).toBeVisible();
     await expect(manual.getByLabel(t('모델 ID'), { exact: true })).toHaveValue('synthetic-manual');
     await manual.getByRole('button', { name: t('수동 추가'), exact: true }).click();
     await expect(page.locator('[data-model-row]').filter({ hasText: 'Created synthetic model' })).toHaveCount(1);

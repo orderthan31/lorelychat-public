@@ -25,7 +25,7 @@ export type PresetDetailViewProps = {
 export function PresetDetailView({ route, presetDraft, setPresetDraft, characters = [], savePreset, deletePreset, busy = false, navigate }: PresetDetailViewProps) {
   const { locale, t } = useI18n();
   const isNew = route.page === 'presetNew';
-  return <section className="panel page grid gap-3" data-modernized="상세 편집 design-system primitive marker">
+  return <section className="panel page grid gap-3">
     <div className="grid min-w-0 gap-3">
       <PresetForm draft={presetDraft} setDraft={setPresetDraft} characters={characters} onSave={savePreset} onDelete={() => deletePreset(route.id)} saving={busy} isNew={isNew} />
     </div>

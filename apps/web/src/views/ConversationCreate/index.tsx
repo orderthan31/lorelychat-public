@@ -19,7 +19,6 @@ export type ConversationWorldSetting = {
 
 export type ConversationCreateSceneDraft = {
   tts_enabled?: boolean;
-  [key: string]: unknown;
 };
 
 export type ConversationCreateViewProps = {
@@ -33,7 +32,7 @@ export type ConversationCreateViewProps = {
   setSelectedWorldSettingId: (value: string) => void;
   worldSettings?: ConversationWorldSetting[];
   scene: ConversationCreateSceneDraft;
-  setScene: (value: ConversationCreateSceneDraft | ((current: ConversationCreateSceneDraft) => ConversationCreateSceneDraft)) => void;
+  setScene: (update: (current: ConversationCreateSceneDraft) => ConversationCreateSceneDraft) => void;
   userDescription?: string;
   setUserDescription: (value: string) => void;
   applyPreset?: (field: string, content?: string) => void;
@@ -80,7 +79,7 @@ export function ConversationCreateView({
       ? t('같은 캐릭터가 중복 선택되어 있어요. 서로 다른 캐릭터로 골라줘.')
       : formatSelectedCharacters(selectedMultiCharacterIds.length, locale);
 
-  return <section className="panel page grid gap-4 editor-surface conversation-create" data-modernized="대화방 생성 world-select-only marker flat form sections">
+  return <section className="panel page grid gap-4 editor-surface conversation-create">
     {/* AppShell owns the single sticky Start action; Add belongs to the cast section. */}
     <div className="editor-columns">
       <FormSection title={t('대화방 정보')}>

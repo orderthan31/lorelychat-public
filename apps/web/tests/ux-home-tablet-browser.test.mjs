@@ -80,13 +80,18 @@ try{
   assert.equal(await cast.locator('.cast-role-help li').count(),await role.locator('option').count());await summary.click();
   const title=page.locator('.conversation-create input').first(),persona=page.locator('.conversation-create textarea');
   await title.fill('Tablet fixture room');await persona.fill('Authored persona retained');await expect(start).toBeEnabled();
+  const tts=page.getByRole('checkbox',{name:'캐릭터 음성 자동 생성',exact:true});
+  await expect(tts).not.toBeChecked();
+  if(width===390) { await tts.focus(); await page.keyboard.press('Space'); await expect(tts).toBeChecked(); }
   const worldBox=await world.boundingBox(),castBox=await cast.boundingBox();if(width>=1024)assert.ok(worldBox.x<castBox.x);else assert.ok(worldBox.y<castBox.y);
   if(out)await page.screenshot({path:`${out}/create-${width}.png`});
   await page.setViewportSize({width:width>=1024?820:1180,height:width>=1024?1180:820});
   await expect(title).toHaveValue('Tablet fixture room');await expect(persona).toHaveValue('Authored persona retained');await expect(world).toHaveValue('w0');await expect(role).toHaveValue(chosenRole);
   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));await expect(start).toBeInViewport();await noOverflow();
   await start.click();await expect.poll(()=>creates.length).toBe(1);
-  assert.equal(creates[0].title,'Tablet fixture room');assert.equal(creates[0].world_setting_id,'w0');assert.equal(creates[0].scene.user_description,'Authored persona retained');
+  assert.equal(creates[0].title,'Tablet fixture room');assert.equal(creates[0].world_setting_id,'w0');
+  assert.equal(creates[0].tts_enabled,width===390);
+  assert.deepEqual(creates[0].scene,{user_description:'Authored persona retained'});
   assert.equal(creates[0].participants.filter(p=>p.type==='character')[0].role,chosenRole);
   await expect(page).toHaveURL(/\/conversations\/created$/);
   cases.push({width,height,theme,home:'visible sticky primary, direct resume, explicit resource edit and create',creation:'optional world selected explicitly, contextual add/remove, keyboard role help, resize retention, exact synthetic payload'});

@@ -201,7 +201,7 @@ function RuntimeSettingsPanel({ setting, onChange, onSave, saving, title }: Runt
   const canSave = !!runtimeModelOptions(setting).length && !!compressionModelOptions(setting).length && !!setting?.model_key && !!setting?.compression_model_key && (!setting?.decision_enabled || hasActiveDecisionModel(setting));
   return <section className="editor-surface runtime-settings-container grid gap-3 my-3">
     <EditorActionBar label={t('페이지 액션')}><Button type="button" disabled={saving || !canSave} onClick={onSave}>{saving ? t('저장 중…') : t('기본값 저장')}</Button></EditorActionBar>
-    <div role="group" aria-label={title || t('채팅 기본 설정')} data-modernized="runtime 설정 flat form section">
+    <div role="group" aria-label={title || t('채팅 기본 설정')}>
     <RuntimeSettingFields value={setting} onChange={onChange} scope="global" />
     {!canSave ? <p className="context-muted">{t('Provider 계정을 연결하고 모델 목록을 불러온 뒤 채팅/압축 모델을 선택해주세요.')}</p> : null}
   </div>
@@ -212,7 +212,7 @@ function ChatSettingsBubble({ open, embedded = false, inheritedThinkingLevel, se
   const { t } = useI18n();
   if (!open) return null;
   const imagesEnabled = renderImages !== false;
-  return <Card className={embedded ? 'chat-settings-embedded' : 'chat-settings-popover'} role={embedded ? 'region' : 'dialog'} aria-label={t('채팅 설정')} data-modernized="runtime 설정 design-system primitive marker">
+  return <Card className={embedded ? 'chat-settings-embedded' : 'chat-settings-popover'} role={embedded ? 'region' : 'dialog'} aria-label={t('채팅 설정')}>
     <CardHeader className="flex items-start justify-between gap-3">
       <CardTitle>{t('채팅 설정')}</CardTitle>
       <Button type="button" variant="ghost" size="icon" aria-label={t('채팅 설정 닫기')} onClick={onClose}>×</Button>

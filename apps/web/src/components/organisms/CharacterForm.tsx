@@ -91,7 +91,7 @@ export function CharacterForm({ reviewMode = false, changedFields = [], onCancel
   const tabs: Array<[CharacterTab, string]> = [
     ['basic', t('기본')], ['prompt', t('프롬프트')], ['traits', t('성향')], ['tts', t('TTS')], ['images', t('이미지')],
   ];
-  return <form id={formId} className="stack editor-surface" data-modernized="캐릭터 폼 design-system primitive marker" onSubmit={(event) => { event.preventDefault(); onSave(); }}>
+  return <form id={formId} className="stack editor-surface" onSubmit={(event) => { event.preventDefault(); onSave(); }}>
     <EditorActionBar label={t('페이지 액션')}><Button type="submit" form={formId} disabled={saving}>{t(saving ? '저장 중…' : '저장')}</Button></EditorActionBar>
     <p className="context-muted">{t('이름과 페르소나는 필수입니다.')}</p>
     <div className="category-tabs character-tabs" aria-label={t('캐릭터 상세 탭')}>{tabs.map(([key, label]) => <Button type="button" key={key} variant={activeTab === key ? 'secondary' : 'ghost'} size="sm" data-proposal-tab={tabFields[key].some(field => changedFields.includes(field)) ? key : undefined} style={tabFields[key].some(field => changedFields.includes(field)) ? proposalHighlight : undefined} onClick={() => setActiveTab(key)}>{label}</Button>)}</div>

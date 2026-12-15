@@ -13,5 +13,5 @@ export type GenreModeFieldProps = {
 export function GenreModeField({ value, onChange }: GenreModeFieldProps) {
   const { t } = useI18n();
   const selected = GENRE_MODE_OPTIONS.find((option) => option.key === normalizeGenreMode(value)) || GENRE_MODE_OPTIONS[0];
-  return <Field label={t('장르 모드')}><Select data-modernized="genre-mode-select" value={selected.key} onChange={(e) => onChange?.(e.target.value)}>{GENRE_MODE_OPTIONS.map((option) => <option key={option.key} value={option.key}>{t(option.label as UiMessageKey)}</option>)}</Select></Field>;
+  return <Field label={t('장르 모드')}><Select value={selected.key} onChange={(e) => onChange?.(e.target.value)}>{GENRE_MODE_OPTIONS.map((option) => <option key={option.key} value={option.key}>{t(option.label as UiMessageKey)}</option>)}</Select></Field>;
 }

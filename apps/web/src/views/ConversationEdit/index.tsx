@@ -87,7 +87,7 @@ export function ConversationEditView({
     });
   };
 
-  return <section className="panel page grid gap-4 editor-surface" data-modernized="대화방 수정 world-select-only marker flat form sections">
+  return <section className="panel page grid gap-4 editor-surface">
     <EditorActionBar label={t('페이지 액션')}><Button type="button" disabled={busy} onClick={saveConversationRoomEdit}>{t(busy ? '저장 중…' : '저장')}</Button></EditorActionBar>
     <div className="editor-columns">
     <FormSection title={t('대화방 정보')}>

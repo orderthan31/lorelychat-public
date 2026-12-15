@@ -49,7 +49,7 @@ export function WorldSettingsListView({ worldSettings = [], navigate, loadWorldS
     setQueryInput(value);
     startTransition(() => { setQuery(value); setPage(1); });
   };
-  return <section className="panel page grid gap-3" aria-busy={isPending || pageQuery.isFetching} data-page="world-settings-list" data-modernized="uniform resource cards suspense query">
+  return <section className="panel page grid gap-3" aria-busy={isPending || pageQuery.isFetching} data-page="world-settings-list">
     <h1 className="sr-only">{t('세계관')}</h1>
     <Input aria-label={t('세계관 검색')} value={queryInput} onChange={(e) => updateQuery(e.target.value)} placeholder={t('세계관 이름, 설명, 배경 검색')} />
     <ResourceListPendingBar pending={isPending || pageQuery.isFetching} />
@@ -103,7 +103,7 @@ export function WorldSettingsDetailView({ reviewMode = false, changedFields = []
   }, [isNew, route.id, current?.id, draft.id, setWorldSettingDraft, reviewMode]);
 
   if (!isNew && ((!current && !reviewMode) || draft.id !== route.id)) return <section role={loadError || (!loading && !current) ? 'alert' : 'status'}><p>{loadError || (loading || current ? t('불러오는 중…') : t('세계관을 찾을 수 없습니다.'))}</p><Button onClick={onRetry}>{t('재시도')}</Button><Button onClick={() => navigate('/world-settings')}>{t('목록으로')}</Button></section>;
-  return <section className="panel page grid gap-3 editor-surface" data-modernized="세계관 상세 separated marker">
+  return <section className="panel page grid gap-3 editor-surface">
     <EditorActionBar label={t('페이지 액션')}>
       <Button type="button" disabled={busy || !canSave} onClick={saveWorldSetting}>{t(busy ? '저장 중…' : '저장')}</Button></EditorActionBar>
     <div className="grid min-w-0 gap-3">

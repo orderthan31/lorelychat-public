@@ -469,7 +469,7 @@ export function ModelSettingsView({ section = 'runtime', runtimeDefaultSetting, 
 
                 </div>
                 <div className="mt-3 grid gap-2">
-                  {providerAccounts.length ? providerAccounts.map((account) => {
+                  {providerAccounts.map((account) => {
                     const syncResult = accountSyncResults[account.id];
                     return <article key={account.id} className="grid gap-2 border-t border-border py-3 first:border-t-0 first:pt-0" data-provider-account-card>
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -504,7 +504,7 @@ export function ModelSettingsView({ section = 'runtime', runtimeDefaultSetting, 
                       </div>
                     </details>
                   </article>;
-                  }) : <p className="context-muted">{t('아직 등록된 계정이 없습니다.')}</p>}
+                  })}
                 </div>
               </section>;
             })}
